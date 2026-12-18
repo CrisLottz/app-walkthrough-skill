@@ -1,0 +1,9 @@
+{
+  "name": "app-walkthrough-engine",
+  "private": true,
+  "description": "Recorder for narrated web app walkthroughs (Playwright + Chrome screencast + ffmpeg).",
+  "license": "MIT",
+  "dependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "app-walkthrough-skill",
+  "description": "Narrated demo and training videos of your web app, recorded by your AI agent, rendered locally.",
+  "owner": { "name": "CrisLottz", "url": "https://github.com/CrisLottz" },
+  "plugins": [
+    {
+      "name": "app-walkthrough",
+      "source": "./",
+      "description": "Narrated walkthrough videos of your web app: Playwright records a real Chrome, Kokoro narrates locally, ffmpeg assembles an MP4 with subtitles.",
+      "version": "0.1.0",
+      "homepage": "https://github.com/CrisLottz/app-walkthrough-skill",
+      "license": "MIT"
+    }
+  ]
+}

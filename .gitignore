@@ -1,0 +1,11 @@
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+# Takes never live in the repo
+out/
+sessions.json
+*.wav
+.DS_Store
+Thumbs.db

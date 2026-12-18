@@ -1,0 +1,10 @@
+{
+  "name": "app-walkthrough",
+  "description": "Narrated walkthrough videos of your web app (product demos, training, onboarding): Playwright records a real Chrome scene by scene, Kokoro narrates locally, ffmpeg assembles an MP4 with subtitles. Free, offline, repeatable.",
+  "version": "0.1.0",
+  "author": { "name": "CrisLottz", "url": "https://github.com/CrisLottz" },
+  "homepage": "https://github.com/CrisLottz/app-walkthrough-skill",
+  "repository": "https://github.com/CrisLottz/app-walkthrough-skill",
+  "license": "MIT",
+  "keywords": ["video", "walkthrough", "demo", "tutorial", "playwright", "tts", "kokoro", "ffmpeg", "subtitles", "screen-recording"]
+}

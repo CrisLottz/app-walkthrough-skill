@@ -1,0 +1,153 @@
+# app-walkthrough-skill
+
+**English** · [Español](README.es.md)
+
+An agent skill that records a **narrated walkthrough video of your web app**: product demos, training and onboarding videos, a business process shown role by role. Your agent writes the script, [Playwright](https://playwright.dev/) drives a real Chrome scene by scene, [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) narrates with a local neural voice, and ffmpeg assembles an MP4 with subtitles.
+
+It is free and offline: no API keys, no paid voices, no screen-recording app. And it is repeatable: the video is a script, so when the app changes you edit a sentence and render again instead of recording again by hand.
+
+<p align="center">
+  <a href="https://github.com/CrisLottz/app-walkthrough-skill/releases/download/demo-v1/acme_expenses_walkthrough_en.mp4"><img src="docs/en/demo.gif" width="820" alt="Animated preview: the cursor creates an expense report and the policy check is highlighted"></a>
+</p>
+<p align="center">
+  <img src="docs/en/step1.jpg" width="270" alt="An employee fills in a new expense report">
+  <img src="docs/en/step2.jpg" width="270" alt="The manager approves it with a comment">
+  <img src="docs/en/step3.jpg" width="270" alt="The history keeps every step">
+</p>
+
+<p align="center"><b><a href="https://github.com/CrisLottz/app-walkthrough-skill/releases/download/demo-v1/acme_expenses_walkthrough_en.mp4">▶ Watch the demo with sound</a></b> (1:34, MP4)<br><sub>Recorded from <a href="skills/walkthrough/examples/acme-expenses/scenes.js"><code>examples/acme-expenses</code></a>, a small fictitious app included in the repo. Voice <code>af_heart</code>.</sub></p>
+
+## What you get
+
+- **The real app, recorded live.** Headless Chrome at 1600×900 and a constant 25 fps. Nothing is mocked: only the cursor, the click ripple, the highlight box and the title cards are drawn on top.
+- **A narrator in sync with the screen.** The script is a list of beats: one or two sentences and the actions that happen while they are said. Each action starts with its sentence.
+- **Video, subtitles and checks.**
+  - An MP4 (H.264, loudness-normalized AAC) with an embedded subtitle track, plus an `.srt` next to it.
+  - A check of the take: every silence over 0.8 s with its cause, and every white frame.
+  - Contact sheets with one frame per beat.
+- **Any number of languages.** One take per language, same actions. Labels come from your app's own i18n dictionaries, never from a hand translation.
+- **Multi-role flows.** Change user under a title card without ever showing a login screen. Follow one record (an order, a case, a report) through every role that touches it.
+
+## How it works
+
+```
+scenes.js ──► record.js --dump ──► beats.json ──► Kokoro (local TTS) ──► one WAV per beat + its duration
+                                                                                     │
+reset the data ──► record.js: Playwright runs each beat for as long as its sentence ◄┘
+                   Chrome screencast (CDP) ──► ffmpeg at a constant 25 fps ──► raw.mp4 + timeline.json
+                                                                                     │
+assemble.py: narration placed at each beat's real start + SRT + loudnorm + H.264 ◄───┘
+                                                                                     │
+check.py (silences, white frames) + sheets.py (one frame per beat) ◄─────────────────┘
+```
+
+A beat:
+
+```js
+{
+  id: 'b04',
+  say: 'She enters the amount, four hundred eighty-six dollars and twenty cents, and attaches the receipt.',
+  text: 'She enters the amount, $486.20, and attaches the receipt.',
+  act: async (h) => {
+    await h.type(h.page.getByLabel('Amount (USD)', { exact: true }), '486.20');
+    await h.click(h.page.getByRole('button', { name: 'Attach receipt', exact: true }));
+    await h.spot(h.page.locator('.policy'), 2600);
+  },
+}
+```
+
+- **`say`** is what the voice reads, with numbers and acronyms spelled out.
+- **`text`** is the subtitle.
+- **`act`** is plain Playwright through a small helper (`login`, `card`, `click`, `type`, `pick`, `spot`, `toast`…). Full reference: [`reference/scenes.md`](skills/walkthrough/reference/scenes.md).
+
+Each beat lasts as long as its sentence. If its actions take longer, the next sentence starts late and the check reports the gap and its cause. Then you lengthen the sentence or trim the actions, and take again. Kokoro only re-synthesizes the sentences that changed.
+
+## Install
+
+Requirements:
+- Python 3.10+, [Node.js](https://nodejs.org/) 18+ and Google Chrome.
+- Tested on Windows 11. The code paths are the same on Linux and macOS, but they have not been tested there.
+
+**As a Claude Code plugin:**
+
+```
+/plugin marketplace add CrisLottz/app-walkthrough-skill
+/plugin install app-walkthrough@app-walkthrough-skill
+```
+
+**With the [skills CLI](https://skills.sh)**, for other agents that read `SKILL.md` skills:
+
+```
+npx skills add CrisLottz/app-walkthrough-skill
+```
+
+**Or by hand.** Clone the repo and link `skills/walkthrough` into your agent's skills folder, e.g. `~/.claude/skills/walkthrough` (a junction on Windows: `New-Item -ItemType Junction`).
+
+**The first run sets itself up** (`walkthrough.py setup`, a few minutes). Everything goes to `%LOCALAPPDATA%\app-walkthrough` (Windows) or `~/.local/share/app-walkthrough`, never into the repo.
+
+### What it installs, sends and downloads
+
+- **Installs, once:**
+  - a Python venv with `kokoro-onnx` 0.6.1, `soundfile`, `imageio-ffmpeg` (brings its own ffmpeg), `numpy` and `pillow`, from PyPI;
+  - `playwright-core` from npm, with `npm ci`, so exactly the version in [`engine/package-lock.json`](skills/walkthrough/engine/package-lock.json).
+- **Downloads:** the Kokoro v1.0 model (~355 MB) from the [kokoro-onnx releases](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0). It is checked against the SHA-256 in `walkthrough.py`.
+- **Sends:** nothing. The voice runs on your CPU, and the browser only opens the app URL you configure. There is no telemetry, and no API keys or accounts are needed.
+- **Writes:** takes to `<project>/out/<lang>/`.
+
+## Use
+
+Ask your agent for a walkthrough video of your app ("make a 2-minute demo of the approval flow for the sales team", "un video tutorial del módulo de facturación en español"). It will ask:
+- who watches it;
+- which flow to show and the roles in it;
+- the language and the voice;
+- how to start the app, log in as each role, and reset its data.
+
+Then it writes the script and rehearses it, records the take, and fixes what the check finds.
+
+You can also drive it yourself (`walkthrough.py` = `python skills/walkthrough/scripts/walkthrough.py`):
+
+```bash
+walkthrough.py new my-demo --example       # copy the Acme Expenses example
+walkthrough.py rehearse my-demo --probe    # dry run; prints the accessibility tree at the end
+walkthrough.py take my-demo --lang en,es   # narrate, record, assemble, check and make contact sheets
+walkthrough.py samples es                  # hear every Spanish voice
+```
+
+| Command | What it does |
+|---|---|
+| `setup` | Venv, Kokoro model and recorder (once; the other commands run it quietly). |
+| `new <dir> [--example]` | A project from the template, or the full example. |
+| `samples <lang>` | One sample per voice of a language. [Voice catalog](skills/walkthrough/reference/voices.md). |
+| `rehearse <project> [--from ID] [--until ID] [--at who:route] [--probe]` | Runs beats without audio into `rehearsal.mp4`, for fixing locators fast. |
+| `tts`, `record`, `assemble`, `check`, `sheets` | The steps of a take, one at a time. |
+| `take <project> [--lang en,es]` | All the steps, for each language. |
+
+A project is a folder with `walkthrough.config.js` and its script. The config holds the app URL, viewport, voices, sessions per role, reset command, server command and colors ([`reference/config.md`](skills/walkthrough/reference/config.md)).
+
+## Data and privacy
+
+- **Record on fictitious data only:** a local or staging copy seeded for the video, reset before every take, so every take starts from the same state. Never record against a database with real people in it.
+- **Log in with sessions made ahead of time** (e.g. Django's `force_login` for each fictitious user), so the video never shows a password field. The sessions file stays out of git.
+- **Nothing leaves your machine:** the voice is local, and the browser only talks to your app.
+
+## Lessons built in
+
+This came out of a real project: two ~8-minute walkthroughs, English and Spanish, of an internal business app. Each problem found there was measured on the final files and is now handled:
+
+- **White frames on every reload.** The overlay now installs as soon as `<html>` exists, and takes are recorded against a production build, not a dev server.
+- **7–9 s silences after saves.** A broad `[role=status]` wait matched a hidden element, so the toast wait now uses the app's own class.
+- **Frames only when something changes.** The screencast sends frames only on changes, so a ticker repeats the last frame to keep a constant 25 fps in sync with the narration.
+- **The voice is faster than the clicks.** The check names the beat and its overrun. Lengthen the sentence; don't speed up the voice.
+- **Locators that look right but miss** (radio-role buttons, duplicate labels in a dialog and the page behind it). `--probe` prints the real accessibility tree first.
+
+More in [`reference/gotchas.md`](skills/walkthrough/reference/gotchas.md).
+
+## License
+
+MIT. Third-party pieces keep their own licenses:
+- Kokoro-82M: Apache-2.0.
+- kokoro-onnx: MIT.
+- Playwright: Apache-2.0.
+- ffmpeg: through imageio-ffmpeg.
+
+Acme Expenses and everyone in it are fictitious.
