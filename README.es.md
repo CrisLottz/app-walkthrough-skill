@@ -2,6 +2,8 @@
 
 [English](README.md) · **Español**
 
+[![Agensi](https://img.shields.io/badge/Agensi-publicada-2563EB)](https://www.agensi.io/skills/web-app-demo-tutorial-video-maker) [![skills.sh](https://img.shields.io/badge/skills.sh-publicada-111111)](https://www.skills.sh/crislottz/app-walkthrough-skill/walkthrough) [![Skills Directory](https://img.shields.io/badge/Skills_Directory-publicada-7C3AED)](https://www.skillsdirectory.com/skills/crislottz-walkthrough)
+
 Una skill para agentes que graba un **video narrado que recorre tu app web**: demos de producto, videos de capacitación y de inducción, o un proceso de negocio mostrado rol por rol. Tu agente escribe el guion, [Playwright](https://playwright.dev/) maneja un Chrome real escena por escena, [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) narra con una voz neuronal local y ffmpeg arma un MP4 con subtítulos.
 
 Es gratis y funciona sin internet: no necesita claves de API, voces de pago ni un programa para grabar la pantalla. Y se puede repetir: el video es un guion, así que cuando la app cambia editas una frase y vuelves a renderizar en vez de grabar otra vez a mano.
