@@ -7,7 +7,8 @@
 //   --dry               no audio: every beat lasts as long as its actions
 //   --from <id>         start at this beat (rehearsal; no intro card)
 //   --until <id>        stop after this beat
-//   --at <who:route>    start logged in as <who> on <route> (e.g. omar:reports/3)
+//   --at <who:route>    start logged in as <who> on <route> (e.g. omar:reports/3). Alone it runs no beat
+//                       (with --probe: look at a screen, even before any scene exists); add --from/--until to run beats
 //   --probe             at the end, print the page's accessibility tree and save probe.png
 //                       (use it to write locators before writing a scene)
 //   --no-video          rehearse without recording
@@ -44,10 +45,18 @@ if (flag('--config')) {
   process.exit(0);
 }
 
+// `--at` alone opens one screen and runs no beat: the way to read a screen before writing its scene.
+const AT_ONLY = !!opt('--at') && !opt('--from') && !opt('--until');
+
 // Scenes: scenes.<lang>.js, else scenes.js. A module can export the beats array or a function (lang) => beats.
 function loadScenes() {
   const own = path.join(PROJECT, `scenes.${LANG}.js`);
   const file = fs.existsSync(own) ? own : path.join(PROJECT, 'scenes.js');
+  if (!fs.existsSync(file)) {
+    if (AT_ONLY) return [];
+    console.error(`ERROR no scenes.${LANG}.js or scenes.js in ${PROJECT}`);
+    process.exit(1);
+  }
   const mod = require(file);
   const beats = typeof mod === 'function' ? mod(LANG) : mod;
   const seen = new Set();
@@ -385,7 +394,9 @@ const storage = Object.fromEntries(Object.entries(C.storage).map(([k, v]) => [k,
     await browser.close();
   };
   try {
-    let run = FROM ? scenes.slice(scenes.findIndex((b) => b.id === FROM)) : scenes;
+    // Without this, `--at` with `--probe` ran every beat after opening the route: the opening beat replaced the
+    // session and the route, and later beats could submit or approve records before the snapshot.
+    let run = AT_ONLY ? [] : FROM ? scenes.slice(scenes.findIndex((b) => b.id === FROM)) : scenes;
     if (FROM && !run.length) throw new Error('no beat ' + FROM);
     if (UNTIL) run = run.slice(0, run.findIndex((b) => b.id === UNTIL) + 1);
     if (FROM) await page.goto(C.app);

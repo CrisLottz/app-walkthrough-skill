@@ -54,6 +54,7 @@ walkthrough.py rehearse <project> --at <who>:<route> --probe
 walkthrough.py rehearse <project> --until <beat id> --probe     # state after a beat, e.g. with a dialog open
 ```
 
+`--at` alone runs no beat, so the first line works before any scene exists; add `--from`/`--until` to run beats after it.
 `--probe` prints the ARIA tree (roles and accessible names, options of selects) of the open dialog or the page, and saves `probe.png`. Write locators from it: `getByRole('button', { name, exact: true })`, `getByLabel(name, { exact: true })`, scoped to the dialog when the page behind it has a field with the same name.
 
 ## 4. Write the script
