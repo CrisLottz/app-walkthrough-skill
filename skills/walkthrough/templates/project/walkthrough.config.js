@@ -10,6 +10,7 @@ module.exports = {
   // localStorage set before every page load ({lang} = the take's language).
   storage: {},
   // One session per fictitious user, made ahead of time by the app's backend (see reference/config.md).
+  // If they live in the database that `reset` restores, make them in its template or inside `reset` itself.
   session: { cookie: 'sessionid', url: 'http://localhost:8000' },
   sessions: 'sessions.json',
   toast: '.toast',

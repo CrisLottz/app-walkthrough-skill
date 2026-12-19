@@ -45,7 +45,7 @@ module.exports = {
 
 The video should never show a password field. Make one session per fictitious user ahead of time and set it as a cookie.
 
-**Django** (session auth): run inside `manage.py shell` against the video database.
+**Django** (session auth): run inside `manage.py shell` against the video database. With the default database session backend the sessions are rows in that database, so a `reset` that restores it deletes them: see [Sessions that live in the database](#sessions-that-live-in-the-database).
 
 ```python
 import json
@@ -80,11 +80,24 @@ login: async (h, who, route) => {
 
 Every take should start from the same state: a record created in the last take would otherwise appear twice.
 
-- **PostgreSQL:** keep a seeded template (`app_video_base`) and clone it: `dropdb --force app_video && createdb -T app_video_base app_video`. Re-create the sessions afterwards if they live in that database.
+- **PostgreSQL:** keep a seeded template (`app_video_base`) and clone it: `dropdb --force app_video && createdb -T app_video_base app_video`.
 - **SQLite:** copy a seeded file over the working one.
 - **Browser-only state:** nothing to do. Every take uses a new browser context with empty storage.
 
 Seed with fictitious names and `@example.com` emails. Leave the record the video creates out of the seed: it is created live.
+
+### Sessions that live in the database
+
+`record` and `take` run `reset` right before the recorder starts, so sessions made in the working database before the take are gone when it begins. The recorder reads `sessions.json` after the reset, so either of these works:
+
+- **Make the sessions in the seeded template** (`app_video_base`, or the seeded SQLite file) once. Every clone then carries them. Make them again when they expire (Django: `SESSION_COOKIE_AGE`, two weeks by default).
+- **Make them in the same `reset` command**, after the restore. The command runs in the project folder, so the script's `sessions.json` lands where `sessions: 'sessions.json'` reads it:
+
+  ```js
+  reset: 'dropdb --force app_video && createdb -T app_video_base app_video && python ../my-app/manage.py shell -c "exec(open(\'make_sessions.py\').read())"',
+  ```
+
+  `make_sessions.py` is the Django snippet above. Use `shell -c`, not `shell < make_sessions.py`: Django does not read a script from stdin on Windows.
 
 ## Recording a production build
 
