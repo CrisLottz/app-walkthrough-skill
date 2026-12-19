@@ -20,6 +20,7 @@ import hashlib
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -183,8 +184,10 @@ class Server:
             cmd = [sys.executable, *cmd[1:]]  # the same Python that runs this script, whatever it is called here
         cwd = self.project / self.cfg.get("cwd", ".")
         print("starting the app:", cmd if isinstance(cmd, str) else " ".join(cmd))
+        # On POSIX the server gets its own process group, so __exit__ can stop the shell and everything it started.
         self.proc = subprocess.Popen(cmd, cwd=cwd, shell=isinstance(cmd, str),
-                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                     start_new_session=os.name != "nt")
         for _ in range(120):
             if self.up(url):
                 return self
@@ -195,12 +198,32 @@ class Server:
         sys.exit(f"the app did not answer at {url} within 60 s")
 
     def __exit__(self, *exc):
-        if self.proc and self.proc.poll() is None:
-            if os.name == "nt":
-                subprocess.run(["taskkill", "/T", "/F", "/PID", str(self.proc.pid)], capture_output=True)
-            else:
-                self.proc.terminate()
+        if not self.proc or self.proc.poll() is not None:
+            return
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(self.proc.pid)], capture_output=True)
             self.proc.wait(timeout=10)
+            return
+        # A string `cmd` runs under /bin/sh, and `npm run preview` starts more processes below it: terminating only
+        # the shell could leave the real server on its port. Stop the whole group, and kill it if it lingers.
+        group = self.proc.pid
+        if not self._signal(group, signal.SIGTERM):
+            return
+        deadline = time.monotonic() + 10
+        while self._signal(group, 0) and time.monotonic() < deadline:
+            time.sleep(0.2)
+        if self._signal(group, 0):
+            self._signal(group, signal.SIGKILL)
+        self.proc.wait(timeout=5)
+
+    def _signal(self, group, sig) -> bool:
+        """Send `sig` to the group; False when no process of it is left. Signal 0 only checks."""
+        self.proc.poll()  # reap the shell first, or its zombie would count as alive
+        try:
+            os.killpg(group, sig)
+            return True
+        except ProcessLookupError:
+            return False
 
 
 def reset(project: Path):
