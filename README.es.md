@@ -184,6 +184,28 @@ Esto salió de un proyecto real: dos recorridos de unos 8 minutos, en inglés y 
 
 Más en [`reference/gotchas.md`](skills/walkthrough/reference/gotchas.md) (en inglés).
 
+## Más proyectos
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <a href="https://github.com/CrisLottz/tiktok-video-skill"><img src="https://raw.githubusercontent.com/CrisLottz/tiktok-video-skill/main/docs/brand/tiktok-video-skill_social_preview.jpg" alt="TikTok Video Skill"></a><br>
+      <a href="https://github.com/CrisLottz/tiktok-video-skill"><b>TikTok Video Skill</b></a><br>
+      Tu agente de IA convierte una explicación en un video vertical con voz.
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://github.com/CrisLottz/wayfinder"><img src="https://raw.githubusercontent.com/CrisLottz/wayfinder/main/docs/brand/wayfinder_social_preview.jpg" alt="Wayfinder"></a><br>
+      <a href="https://github.com/CrisLottz/wayfinder"><b>Wayfinder</b></a><br>
+      Un agente de voz local para Windows: pregúntale dónde está algo y te lo muestra.
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://github.com/CrisLottz/vaultscapes"><img src="https://raw.githubusercontent.com/CrisLottz/vaultscapes/main/docs/brand/vaultscapes_social_preview.jpg" alt="Vaultscapes"></a><br>
+      <a href="https://github.com/CrisLottz/vaultscapes"><b>Vaultscapes</b></a><br>
+      Tu vault de Obsidian como galaxia, cerebro o cuadro sinóptico.
+    </td>
+  </tr>
+</table>
+
 ## Licencia
 
 MIT. Las piezas de terceros conservan sus licencias:
