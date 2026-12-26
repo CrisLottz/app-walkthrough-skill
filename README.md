@@ -1,8 +1,48 @@
-# app-walkthrough-skill
+<p align="center">
+  <img src="docs/brand/app-walkthrough-skill_logo_512.png" alt="The app-walkthrough-skill logo: a striped browser window that is also a speech bubble, with an eye" width="140">
+</p>
 
-**English** · [Español](README.es.md)
+<h1 align="center">app-walkthrough-skill</h1>
 
-[![Agensi](https://img.shields.io/badge/Agensi-listed-2563EB)](https://www.agensi.io/skills/web-app-demo-tutorial-video-maker) [![skills.sh](https://img.shields.io/badge/skills.sh-listed-111111)](https://www.skills.sh/crislottz/app-walkthrough-skill/walkthrough) [![Skills Directory](https://img.shields.io/badge/Skills_Directory-listed-7C3AED)](https://www.skillsdirectory.com/skills/crislottz-walkthrough)
+<p align="center">
+  <b>An agent skill that films your web app and explains it.</b><br>
+  Product demos, training videos and processes shown role by role:<br>
+  a real browser, a local voice and subtitles, from a script you can run again.
+</p>
+
+<p align="center">
+  <a href="CHANGELOG.md"><img alt="Version" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FCrisLottz%2Fapp-walkthrough-skill%2Fmain%2F.claude-plugin%2Fplugin.json&query=%24.version&prefix=v&label=version&style=flat-square&color=8C1D33"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/CrisLottz/app-walkthrough-skill?label=license&style=flat-square&color=8C1D33"></a>
+  <img alt="runs: offline, free" src="https://img.shields.io/badge/runs-offline%2C%20free-8C1D33?style=flat-square">
+</p>
+
+<p align="center">
+  <a href="https://www.agensi.io/skills/web-app-demo-tutorial-video-maker"><img alt="Agensi: listed" src="https://img.shields.io/badge/Agensi-listed-8C1D33?style=flat-square"></a>
+  <a href="https://www.skills.sh/crislottz/app-walkthrough-skill/walkthrough"><img alt="skills.sh: listed" src="https://img.shields.io/badge/skills.sh-listed-8C1D33?style=flat-square"></a>
+  <a href="https://www.skillsdirectory.com/skills/crislottz-walkthrough"><img alt="Skills Directory: listed" src="https://img.shields.io/badge/Skills%20Directory-listed-8C1D33?style=flat-square"></a>
+</p>
+
+<p align="center">
+  <a href="https://playwright.dev"><img alt="Playwright" src="https://img.shields.io/badge/Playwright-2A2E35?style=for-the-badge"></a>
+  <img alt="Chrome" src="https://img.shields.io/badge/Chrome-2A2E35?style=for-the-badge&logo=googlechrome&logoColor=ECE7DC">
+  <a href="https://huggingface.co/hexgrad/Kokoro-82M"><img alt="Kokoro TTS" src="https://img.shields.io/badge/Kokoro%20TTS-2A2E35?style=for-the-badge&logo=huggingface&logoColor=ECE7DC"></a>
+  <a href="https://ffmpeg.org"><img alt="FFmpeg" src="https://img.shields.io/badge/FFmpeg-2A2E35?style=for-the-badge&logo=ffmpeg&logoColor=ECE7DC"></a>
+  <br>
+  <a href="https://nodejs.org"><img alt="Node.js" src="https://img.shields.io/badge/Node.js-2A2E35?style=for-the-badge&logo=nodedotjs&logoColor=ECE7DC"></a>
+  <a href="https://www.python.org"><img alt="Python" src="https://img.shields.io/badge/Python-2A2E35?style=for-the-badge&logo=python&logoColor=ECE7DC"></a>
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#use">Use</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#data-and-privacy">Data and privacy</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+<p align="center">
+  <b>English</b> · <a href="README.es.md">Español</a>
+</p>
 
 An agent skill that records a **narrated walkthrough video of your web app**: product demos, training and onboarding videos, a business process shown role by role. Your agent writes the script, [Playwright](https://playwright.dev/) drives a real Chrome scene by scene, [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) narrates with a local neural voice, and ffmpeg assembles an MP4 with subtitles.
 
