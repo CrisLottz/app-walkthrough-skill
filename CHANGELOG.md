@@ -9,6 +9,7 @@ Versions are `MAJOR.MINOR.PATCH`, newest first. The number is the one in `.claud
 - The docs explain how database sessions survive the reset before a take (#4).
 - Badges for the directories where the skill is listed (#1).
 - The README opens with the project's logo, badges and links, and the repo has its own logo and social preview card.
+- The logo and the social preview card have a style of their own: the test card of a television channel (#7).
 
 ## 0.1.0 — 2026-12-18
 
